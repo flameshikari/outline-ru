@@ -29,7 +29,6 @@ const USER = {
   given_name:         process.env.USER_GIVEN    || 'Outline',
   family_name:        process.env.USER_FAMILY   || 'Wiki',
   roles:              (process.env.USER_ROLES   || 'admin,user').split(','),
-  picture:            `${PUBLIC}/avatar.png`,
 };
 
 // ---------- Keys ----------

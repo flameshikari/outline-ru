@@ -88,12 +88,12 @@ services:
 
 1. Клонирование репозитория с подмодулем:
     ```sh
-    git clone --recurse-submodules git@github.com:flameshikari/outline-ru.git
+    git clone --recurse-submodules git@github.com:flameshikari/outline-ru.git && cd outline-ru
     ```
 
 2. Пулл изменений в подмодуле и переключение на последний доступный тег:
     ```sh
-    git submodule foreach 'git pull --rebase --tags && git checkout v1.13.0'
+    git submodule foreach 'git fetch origin --tags && git checkout v1.13.0'
     ```
 
 3. Запуск контейнеров:

@@ -23,10 +23,12 @@ x-outline-base: &outline-base
     REDIS_URL: redis://outline-services
     DATABASE_URL: postgres://outline:outline@outline-services/outline
     PGSSLMODE: disable
+    EMAIL_ENABLED: false
     OIDC_ISSUER_URL: http://outline-services:8080
     OIDC_CLIENT_ID: outline
     OIDC_CLIENT_SECRET: outline
     OIDC_DISPLAY_NAME: OIDC
+    OIDC_DISABLE_REDIRECT: false
 
 services:
   outline:

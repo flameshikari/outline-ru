@@ -21,6 +21,16 @@ diff --git a/server/env.ts b/server/env.ts
 index 60ba6df0a..20d7a11d5 100644
 --- a/server/env.ts
 +++ b/server/env.ts
+@@ -448,7 +448,8 @@ export class Environment {
+
+   @Public
+   public EMAIL_ENABLED =
+-    !!(this.SMTP_HOST || this.SMTP_SERVICE) || this.isDevelopment;
++    this.toOptionalBoolean(environment.EMAIL_ENABLED) ??
++    (!!(this.SMTP_HOST || this.SMTP_SERVICE) || this.isDevelopment);
+
+   /**
+    * Optional hostname of the client, used for identifying to the server
 @@ -950,7 +950,7 @@ export class Environment {
     * Returns the port that the Vite development server listens on.
     */
@@ -30,18 +40,35 @@ index 60ba6df0a..20d7a11d5 100644
    }
  
    protected toOptionalString(value: string | undefined) {
+diff --git a/server/commands/accountProvisioner.ts b/server/commands/accountProvisioner.ts
+index 7cc72d3c4..21888b19e 100644
+--- a/server/commands/accountProvisioner.ts
++++ b/server/commands/accountProvisioner.ts
+@@ -196,5 +196,11 @@ async function accountProvisioner(
+   const { authenticationProvider, team, isNewTeam } = result;
+
++  // Keep the persisted workspace setting in sync when email sign-in is
++  // explicitly disabled for the development environment.
++  if (env.isDevelopment && !env.EMAIL_ENABLED && team.guestSignin) {
++    await team.updateWithCtx(ctx, { guestSignin: false });
++  }
++
+   if (!authenticationProvider.enabled) {
+     throw AuthenticationProviderDisabledError();
+   }
 diff --git a/server/routes/assets.ts b/server/routes/assets.ts
 index 9520b079e..57b9c7ff5 100644
 --- a/server/routes/assets.ts
 +++ b/server/routes/assets.ts
-@@ -84,7 +84,10 @@ router.get("/locales/:lng.json", async (ctx) => {
- 
+@@ -85,8 +85,11 @@ router.get("/locales/:lng.json", async (ctx) => {
    const locale = await loadClientLocale(lng);
  
--  ctx.set("Cache-Control", `public, max-age=${7 * Day.seconds}`);
+   // "no-cache" still caches, but the browser must revalidate the ETag before
+   // reuse, as locale URLs do not change between releases.
+-  ctx.set("Cache-Control", "public, no-cache");
 +  ctx.set(
 +    "Cache-Control",
-+    env.isDevelopment ? "no-store" : `public, max-age=${7 * Day.seconds}`
++    env.isDevelopment ? "no-store" : "public, no-cache"
 +  );
    ctx.set("ETag", locale.etag);
    ctx.set("Access-Control-Allow-Origin", "*");
